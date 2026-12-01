@@ -350,8 +350,8 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
             )
             Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(media?.title ?: yandex.currentTitle ?: stringResource(R.string.my_favorites_plain), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val subtitle = media?.artist ?: yandex.currentArtist ?: yandex.status
+                    Text(yandex.currentTitle ?: media?.title ?: stringResource(R.string.my_favorites_plain), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val subtitle = yandex.currentArtist ?: media?.artist ?: yandex.status
                     if (subtitle.isNotBlank() && subtitle != stringResource(R.string.status_glass_ready_for_music)) {
                         Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
@@ -429,9 +429,9 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
 }
 
 @Composable
-private fun AlbumArtwork(media: MediaStateData?, fallbackCover: ByteArray?, modifier: Modifier) {
-    val bitmap = remember(media?.artwork, fallbackCover) {
-        (media?.artwork?.bytes ?: fallbackCover)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+private fun AlbumArtwork(media: MediaStateData?, yandexCover: ByteArray?, modifier: Modifier) {
+    val bitmap = remember(media?.artwork, yandexCover) {
+        (yandexCover ?: media?.artwork?.bytes)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
     }
     val shape = RoundedCornerShape(24.dp)
     Box(modifier.clip(shape).background(Color(0xFF1A3152)), contentAlignment = Alignment.Center) {

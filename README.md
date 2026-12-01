@@ -32,7 +32,7 @@ The phone interface is available in **Russian and English**.
 ## ✨ What it can do
 
 - 🧭 **Navigation** — share a destination from Yandex Maps, Yandex Navigator or Google Maps and show turn-by-turn guidance on Glass.
-- 🎵 **Music** — play tracks from Yandex Music “Liked”, display album artwork, and control previous, play/pause, next and volume.
+- 🎵 **Music** — play My Wave or liked tracks from Yandex Music, shuffle favorites, toggle likes, display album artwork and control playback.
 - 🔔 **Notifications** — forward selected phone notifications and keep a readable history on Glass.
 - 🎞️ **Photos and video** — transfer and browse media between the phone and Glass.
 - 🎥 **Camera and voice notes** — trigger useful Glass capture workflows from the companion.
@@ -102,7 +102,7 @@ The phone needs location permission and internet access to resolve short links a
 
 ## 🎵 Yandex Music
 
-Yandex Music authorization is completed on the phone with a device code. GlassMate loads tracks from “Liked”, downloads the current audio and artwork, and transfers playback to Glass. The access token stays in the app's private phone storage and is not part of this repository.
+Yandex Music authorization is completed on the phone with a device code. GlassMate can play personal My Wave recommendations or tracks from “Liked”, download the current audio and artwork, and transfer playback to Glass. Favorites can be shuffled, and the current track can be liked or unliked from the player. The access token stays in the app's private phone storage and is not part of this repository.
 
 The integration uses the public interoperability OAuth client associated with the open-source [`MarshalX/yandex-music-api`](https://github.com/MarshalX/yandex-music-api) ecosystem. It relies on an undocumented API and may stop working if Yandex changes the service.
 

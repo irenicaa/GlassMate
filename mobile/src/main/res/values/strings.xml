@@ -68,6 +68,7 @@
     <string name="music_track_not_found">Track not found</string>
     <string name="music_preparing_track">Preparing track: %1$s</string>
     <string name="music_playing_liked">Playing from liked tracks: %1$s (%2$d/%3$d)</string>
+    <string name="music_playing_wave">Playing from My Wave: %1$s</string>
     <string name="music_preparing_glass_wifi">Preparing Glass over Wi-Fi: %1$s</string>
     <string name="music_sending_wifi">Sending track to Glass over Wi-Fi: %1$s</string>
     <string name="music_wifi_blocked_bluetooth">The hotspot blocked Wi-Fi transfer. Sending over Bluetooth: %1$s</string>
@@ -87,6 +88,16 @@
     <string name="music_error_empty_response">The service returned an empty response</string>
     <string name="my_favorites">♥ My favorites</string>
     <string name="my_favorites_plain">My favorites</string>
+    <string name="music_mode_wave">My Wave</string>
+    <string name="music_mode_favorites">Favorites</string>
+    <string name="action_shuffle">Shuffle favorites</string>
+    <string name="action_shuffle_on">Shuffle is on</string>
+    <string name="action_like">Like track</string>
+    <string name="action_unlike">Remove like</string>
+    <string name="music_loading_wave">Loading My Wave…</string>
+    <string name="music_wave_empty">My Wave did not return any tracks</string>
+    <string name="music_liked">Added to favorites</string>
+    <string name="music_unliked">Removed from favorites</string>
     <string name="volume">Volume</string>
     <string name="authorization_code">Authorization code: %1$s</string>
     <string name="glass_capabilities">Glass features</string>
@@ -123,7 +134,7 @@
     <string name="guide_music_connect_title">Connect Yandex Music</string>
     <string name="guide_music_connect_body">Open Settings → Yandex Music account and tap Sign in to Yandex Music. Open the authorization page, enter the displayed code and allow access. This is needed once; GlassMate keeps the authorization on the phone.</string>
     <string name="guide_music_play_title">Listen and control playback</string>
-    <string name="guide_music_play_body">Open the Music tab and tap Play. GlassMate loads your Liked tracks and starts with the first one. Use Previous, Play/Pause and Next on the phone. The current track and playback state are also shown on Glass.</string>
+    <string name="guide_music_play_body">Open the Music tab and choose My Wave or Favorites. My Wave plays personal recommendations; Favorites plays your liked tracks. Use Shuffle for a new favorites order and the heart to add or remove the current track from Favorites. Previous, Play/Pause and Next control playback on Glass.</string>
     <string name="guide_music_why_title">Why the phone and Wi-Fi are needed</string>
     <string name="guide_music_why_body">Google Glass cannot work with the current Yandex Music service directly. The phone signs in, obtains the audio and sends it to Glass. The regular GlassMate connection carries commands, while direct Wi-Fi transfers tracks faster. If direct transfer is unavailable, the app can use the slower regular connection. Keep both devices nearby and GlassMate running.</string>
     <string name="notification_apps_selected">Apps selected: %1$d</string>

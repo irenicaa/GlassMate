@@ -68,6 +68,7 @@
     <string name="music_track_not_found">Трек не найден</string>
     <string name="music_preparing_track">Готовлю трек: %1$s</string>
     <string name="music_playing_liked">Играет из избранного: %1$s (%2$d/%3$d)</string>
+    <string name="music_playing_wave">Играет «Моя волна»: %1$s</string>
     <string name="music_preparing_glass_wifi">Подготавливаю Glass по Wi-Fi: %1$s</string>
     <string name="music_sending_wifi">Передаю трек на Glass по Wi-Fi: %1$s</string>
     <string name="music_wifi_blocked_bluetooth">Wi-Fi точки доступа блокирует передачу. Передаю по Bluetooth: %1$s</string>
@@ -87,6 +88,16 @@
     <string name="music_error_empty_response">Пустой ответ сервиса</string>
     <string name="my_favorites">♥ Моё избранное</string>
     <string name="my_favorites_plain">Моё избранное</string>
+    <string name="music_mode_wave">Моя волна</string>
+    <string name="music_mode_favorites">Избранное</string>
+    <string name="action_shuffle">Перемешать избранное</string>
+    <string name="action_shuffle_on">Перемешивание включено</string>
+    <string name="action_like">Поставить лайк</string>
+    <string name="action_unlike">Убрать лайк</string>
+    <string name="music_loading_wave">Загружаю «Мою волну»…</string>
+    <string name="music_wave_empty">«Моя волна» не вернула треки</string>
+    <string name="music_liked">Добавлено в избранное</string>
+    <string name="music_unliked">Удалено из избранного</string>
     <string name="volume">Громкость</string>
     <string name="authorization_code">Код авторизации: %1$s</string>
     <string name="glass_capabilities">Возможности Glass</string>
@@ -123,7 +134,7 @@
     <string name="guide_music_connect_title">Подключение Яндекс Музыки</string>
     <string name="guide_music_connect_body">Откройте «Настройки» → «Аккаунт Яндекс Музыки» и нажмите «Войти в Яндекс Музыку». Откройте страницу авторизации, введите показанный код и разрешите доступ. Это нужно сделать один раз: GlassMate сохранит авторизацию на телефоне.</string>
     <string name="guide_music_play_title">Прослушивание и управление</string>
-    <string name="guide_music_play_body">Откройте вкладку «Музыка» и нажмите «Воспроизвести». GlassMate загрузит треки из «Мне нравится» и начнёт с первого. Кнопками на телефоне можно включить предыдущий или следующий трек, поставить музыку на паузу и продолжить. Текущий трек и состояние воспроизведения также показываются на Glass.</string>
+    <string name="guide_music_play_body">Откройте вкладку «Музыка» и выберите «Моя волна» или «Избранное». «Моя волна» включает персональные рекомендации, а «Избранное» — понравившиеся треки. Кнопка перемешивания меняет порядок избранного, а сердечко добавляет текущий трек в избранное или удаляет его. Остальные кнопки управляют воспроизведением на Glass.</string>
     <string name="guide_music_why_title">Зачем нужны телефон и Wi‑Fi</string>
     <string name="guide_music_why_body">Google Glass не могут напрямую работать с современным сервисом Яндекс Музыки. Телефон выполняет вход, получает аудио и передаёт его на очки. Обычное соединение GlassMate передаёт команды, а прямое соединение по Wi‑Fi быстрее передаёт треки. Если оно недоступно, приложение может использовать более медленное обычное соединение. Держите устройства рядом и не останавливайте GlassMate.</string>
     <string name="notification_apps_selected">Выбрано приложений: %1$d</string>

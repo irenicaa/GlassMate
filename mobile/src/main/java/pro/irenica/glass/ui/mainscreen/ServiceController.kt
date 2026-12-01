@@ -112,6 +112,9 @@ class ServiceController(private val activity: ComponentActivity) : DefaultLifecy
 
     override fun authorizeOrPlayYandexMusic() = withService(GlassService::authorizeOrPlayYandexMusic)
     override fun playLikedYandexMusic() = withService(GlassService::playLikedYandexMusic)
+    override fun selectYandexMusicMode(mode: pro.irenica.glass.yandex.YandexMusicMode) = withService { it.selectYandexMusicMode(mode) }
+    override fun toggleYandexMusicShuffle() = withService(GlassService::toggleYandexMusicShuffle)
+    override fun toggleYandexMusicLike() = withService(GlassService::toggleYandexMusicLike)
     override fun pauseYandexMusic() = withService(GlassService::pauseYandexMusic)
     override fun resumeYandexMusic() = withService(GlassService::resumeYandexMusic)
     override fun nextYandexMusic() = withService(GlassService::nextYandexMusic)

@@ -395,6 +395,9 @@ class GlassService : LifecycleService(), SharedPreferences.OnSharedPreferenceCha
     fun authorizeOrPlayYandexMusic() = mYandexMusic.authorizeOrPlayLiked()
 
     fun playLikedYandexMusic() = mYandexMusic.playFirstLiked()
+    fun selectYandexMusicMode(mode: pro.irenica.glass.yandex.YandexMusicMode) = mYandexMusic.selectMode(mode)
+    fun toggleYandexMusicShuffle() = mYandexMusic.toggleShuffle()
+    fun toggleYandexMusicLike() = mYandexMusic.toggleLike()
     fun pauseYandexMusic()=mYandexMusic.pause()
     fun resumeYandexMusic()=mYandexMusic.resume()
     fun nextYandexMusic()=mYandexMusic.next()

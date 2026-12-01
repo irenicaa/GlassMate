@@ -17,6 +17,7 @@ import pro.irenica.glass.shared.media.MediaStateData
 import pro.irenica.glass.shared.rpc.RPCMessage
 import kotlinx.coroutines.flow.StateFlow
 import pro.irenica.glass.yandex.YandexMusicState
+import pro.irenica.glass.yandex.YandexMusicMode
 import pro.irenica.glass.core.Settings
 
 interface IServiceController {
@@ -36,6 +37,9 @@ interface IServiceController {
     fun send(message: RPCMessage)
     fun authorizeOrPlayYandexMusic()
     fun playLikedYandexMusic()
+    fun selectYandexMusicMode(mode: YandexMusicMode)
+    fun toggleYandexMusicShuffle()
+    fun toggleYandexMusicLike()
     fun pauseYandexMusic()
     fun resumeYandexMusic()
     fun nextYandexMusic()

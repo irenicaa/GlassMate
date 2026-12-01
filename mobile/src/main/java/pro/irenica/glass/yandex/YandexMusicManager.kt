@@ -26,8 +26,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.TimeoutCancellationException
 import okhttp3.FormBody
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -42,6 +44,8 @@ import pro.irenica.glass.network.parseLocalTransferAddress
 import java.security.MessageDigest
 import java.util.UUID
 
+enum class YandexMusicMode { Wave, Favorites }
+
 data class YandexMusicState(
     val status: String = "",
     val userCode: String? = null,
@@ -50,17 +54,24 @@ data class YandexMusicState(
     val authorized: Boolean = false,
     val currentTitle: String? = null,
     val currentArtist: String? = null,
+    val currentTrackId: String? = null,
     val coverJpeg: ByteArray? = null,
     val playing: Boolean = false,
+    val mode: YandexMusicMode = YandexMusicMode.Favorites,
+    val shuffleEnabled: Boolean = false,
+    val currentLiked: Boolean = false,
 )
 
 private data class QueuedTrack(
     val transferId: String,
+    val trackId: String,
     val title: String,
     val artist: String,
     val coverJpeg: ByteArray?,
     val position: Int,
     val total: Int,
+    val mode: YandexMusicMode,
+    val liked: Boolean,
 )
 
 class YandexMusicManager(
@@ -86,7 +97,11 @@ class YandexMusicManager(
     @Volatile private var queuedTrack: QueuedTrack? = null
     @Volatile private var queuedReadyId: String? = null
     private var likedTrackIds: List<String> = emptyList()
-    private var likedTrackIndex = 0
+    private var playbackTrackIds: MutableList<String> = mutableListOf()
+    private val waveTracks = mutableMapOf<String, JsonObject>()
+    private var playbackTrackIndex = 0
+    private var accountUid: Long? = null
+    private var waveSessionId: String? = null
 
     init {
         cleanupAudioCache()
@@ -104,25 +119,28 @@ class YandexMusicManager(
                 queuedReadyId = null
                 currentStreamId = result.transferId
                 _state.value = _state.value.copy(
-                    status = text(R.string.music_playing_liked, track.title, track.position, track.total),
+                    status = playingStatus(track.mode, track.title, track.position, track.total),
+                    currentTrackId = track.trackId,
                     currentTitle = track.title,
                     currentArtist = track.artist,
                     coverJpeg = track.coverJpeg,
                     busy = false,
                     authorized = true,
                     playing = true,
+                    mode = track.mode,
+                    currentLiked = track.liked,
                 )
             }
         }
         if (result.transferId == currentStreamId && result.success && result.message == PLAYBACK_STARTED &&
             prefetchJob?.isActive != true) {
-            prefetchJob = scope.launch { prefetchNextLikedInternal() }
+            prefetchJob = scope.launch { prefetchNextInternal() }
         }
         if (result.transferId == currentStreamId && result.success && result.message == PLAYBACK_COMPLETE) {
             if (queuedReadyId == null) {
                 prefetchJob?.cancel()
                 queuedTrack = null
-                scope.launch { playNextLikedInternal() }
+                scope.launch { playNextInternal() }
             }
         }
     }
@@ -138,13 +156,59 @@ class YandexMusicManager(
     fun authorizeOrPlayLiked() {
         if (activeJob?.isActive == true) return
         activeJob = scope.launch {
-            if (token() == null) authorize() else playFirstLiked()
+            if (token() == null) authorize() else playFirstLikedInternal()
         }
     }
 
     fun playFirstLiked() {
         if (activeJob?.isActive == true) return
         activeJob = scope.launch { playFirstLikedInternal() }
+    }
+
+    fun selectMode(mode: YandexMusicMode) {
+        if (_state.value.mode == mode && _state.value.currentTitle != null) return
+        activeJob?.cancel()
+        prefetchJob?.cancel()
+        queuedTrack = null
+        queuedReadyId = null
+        _state.value = _state.value.copy(mode = mode, busy = true, playing = false)
+        activeJob = scope.launch {
+            if (mode == YandexMusicMode.Wave) playFirstWaveInternal() else playFirstLikedInternal()
+        }
+    }
+
+    fun toggleShuffle() {
+        val enabled = !_state.value.shuffleEnabled
+        _state.value = _state.value.copy(shuffleEnabled = enabled)
+        if (_state.value.mode == YandexMusicMode.Favorites) {
+            activeJob?.cancel()
+            prefetchJob?.cancel()
+            activeJob = scope.launch { playFirstLikedInternal() }
+        }
+    }
+
+    fun toggleLike() {
+        val trackId = _state.value.currentTrackId ?: return
+        if (activeJob?.isActive == true) return
+        activeJob = scope.launch(Dispatchers.IO) {
+            runCatching {
+                val accessToken = token() ?: throw IllegalStateException(text(R.string.music_authorization_required))
+                val uid = ensureLikes(accessToken)
+                val remove = _state.value.currentLiked
+                apiPost(
+                    "users/$uid/likes/tracks/${if (remove) "remove" else "add-multiple"}",
+                    accessToken,
+                    FormBody.Builder().add("track-ids", trackId).build(),
+                )
+                likedTrackIds = if (remove) likedTrackIds - trackId else (likedTrackIds + trackId).distinct()
+                _state.value = _state.value.copy(
+                    currentLiked = !remove,
+                    status = text(if (remove) R.string.music_unliked else R.string.music_liked),
+                )
+            }.onFailure { error ->
+                _state.value = _state.value.copy(status = userMessage(error))
+            }
+        }
     }
 
     fun pause() { send(RPCMessage(AudioTransferAPI.ID,AudioPlaybackCommand(AudioPlaybackCommand.Action.Pause))); _state.value=_state.value.copy(status=text(R.string.music_paused), playing=false) }
@@ -223,71 +287,79 @@ class YandexMusicManager(
     private suspend fun playFirstLikedInternal() = withContext(Dispatchers.IO) {
         try {
             val accessToken = token() ?: throw IllegalStateException(text(R.string.music_authorization_required))
-            _state.value = YandexMusicState(status = text(R.string.music_loading_liked), busy = true, authorized = true)
-            val account = apiGet("account/status", accessToken)
-            val uid = account["result"].asJsonObject["account"].asJsonObject["uid"].asLong
-            val likes = apiGet("users/$uid/likes/tracks", accessToken)
-            val refs = likes["result"].asJsonObject["library"].asJsonObject["tracks"].asJsonArray
-            likedTrackIds = refs.mapNotNull { it.asJsonObject["id"]?.asString }
+            _state.value = _state.value.copy(status = text(R.string.music_loading_liked), busy = true, authorized = true,
+                mode = YandexMusicMode.Favorites, currentTitle = null, currentArtist = null, coverJpeg = null, playing = false)
+            ensureLikes(accessToken, refresh = true)
             if (likedTrackIds.isEmpty()) throw IllegalStateException(text(R.string.music_no_liked_tracks))
-            likedTrackIndex = 0
-            playNextLikedTrack(accessToken)
+            playbackTrackIds = (if (_state.value.shuffleEnabled) likedTrackIds.shuffled() else likedTrackIds).toMutableList()
+            playbackTrackIndex = 0
+            waveTracks.clear()
+            playNextTrack(accessToken)
         } catch (t: Throwable) {
             _state.value = _state.value.copy(status = userMessage(t), busy = false, authorized = token() != null, playing = false)
         }
     }
 
-    private suspend fun playNextLikedInternal() = withContext(Dispatchers.IO) {
+    private suspend fun playFirstWaveInternal() = withContext(Dispatchers.IO) {
         try {
             val accessToken = token() ?: throw IllegalStateException(text(R.string.music_authorization_required))
-            playNextLikedTrack(accessToken)
+            _state.value = _state.value.copy(status = text(R.string.music_loading_wave), busy = true, authorized = true,
+                mode = YandexMusicMode.Wave, currentTitle = null, currentArtist = null, coverJpeg = null, playing = false)
+            ensureLikes(accessToken)
+            playbackTrackIds.clear()
+            playbackTrackIndex = 0
+            waveTracks.clear()
+            val response = apiPostJson("rotor/session/new", accessToken, """{"seeds":["user:onyourwave"],"includeTracksInResponse":true}""")
+            val result = response["result"]?.asJsonObject ?: response
+            waveSessionId = result["radioSessionId"]?.asString
+            appendWaveTracks(result)
+            if (playbackTrackIds.isEmpty()) throw IllegalStateException(text(R.string.music_wave_empty))
+            playNextTrack(accessToken)
         } catch (t: Throwable) {
             _state.value = _state.value.copy(status = userMessage(t), busy = false, authorized = token() != null, playing = false)
         }
     }
 
-    private suspend fun playNextLikedTrack(accessToken: String) {
-            if (likedTrackIds.isEmpty()) throw IllegalStateException(text(R.string.music_liked_queue_empty))
-            if (likedTrackIndex >= likedTrackIds.size) likedTrackIndex = 0
-            val trackId = likedTrackIds[likedTrackIndex++]
-            val tracks = apiPost(
-                "tracks",
-                accessToken,
-                FormBody.Builder().add("track-ids", trackId).add("with-positions", "false").build(),
-            )["result"].asJsonArray
-            val track = tracks.firstOrNull()?.asJsonObject ?: throw IllegalStateException(text(R.string.music_track_not_found))
+    private suspend fun playNextInternal() = withContext(Dispatchers.IO) {
+        try {
+            val accessToken = token() ?: throw IllegalStateException(text(R.string.music_authorization_required))
+            playNextTrack(accessToken)
+        } catch (t: Throwable) {
+            _state.value = _state.value.copy(status = userMessage(t), busy = false, authorized = token() != null, playing = false)
+        }
+    }
+
+    private suspend fun playNextTrack(accessToken: String) {
+            ensureQueueAvailable(accessToken)
+            val trackId = playbackTrackIds[playbackTrackIndex++]
+            val track = trackInfo(trackId, accessToken)
             val title = track["title"]?.asString ?: text(R.string.yandex_music_plain)
             val artist = track["artists"]?.asJsonArray?.firstOrNull()?.asJsonObject?.get("name")?.asString.orEmpty()
             val cover = track["coverUri"]?.asString?.let(::downloadCover)
             _state.value = _state.value.copy(status = text(R.string.music_preparing_track, title), busy = true, authorized = true,
-                currentTitle = title, currentArtist = artist, coverJpeg = cover, playing = false)
+                currentTrackId = trackId, currentTitle = title, currentArtist = artist, coverJpeg = cover,
+                currentLiked = trackId in likedTrackIds, playing = false)
             val streamUrl = resolveMp3(trackId, accessToken)
-            val result = stream(streamUrl, title, artist, cover, false)
-            if (!result.success) throw IllegalStateException(result.message ?: "Glass отклонил аудио")
+            val result = stream(streamUrl, trackId, title, artist, cover, false)
+            if (!result.success) throw IllegalStateException(result.message)
             _state.value = _state.value.copy(
-                status = text(R.string.music_playing_liked, title, likedTrackIndex, likedTrackIds.size),
+                status = playingStatus(_state.value.mode, title, playbackTrackIndex, playbackTrackIds.size),
                 authorized = true,
                 busy = false,
                 playing = true,
             )
     }
 
-    private suspend fun prefetchNextLikedInternal() = withContext(Dispatchers.IO) {
+    private suspend fun prefetchNextInternal() = withContext(Dispatchers.IO) {
         try {
             val accessToken = token() ?: return@withContext
-            if (likedTrackIds.isEmpty()) return@withContext
-            if (likedTrackIndex >= likedTrackIds.size) likedTrackIndex = 0
-            val trackId = likedTrackIds[likedTrackIndex++]
-            val tracks = apiPost(
-                "tracks",
-                accessToken,
-                FormBody.Builder().add("track-ids", trackId).add("with-positions", "false").build(),
-            )["result"].asJsonArray
-            val track = tracks.firstOrNull()?.asJsonObject ?: return@withContext
+            ensureQueueAvailable(accessToken)
+            val trackId = playbackTrackIds[playbackTrackIndex++]
+            val track = trackInfo(trackId, accessToken)
             val title = track["title"]?.asString ?: text(R.string.yandex_music_plain)
             val artist = track["artists"]?.asJsonArray?.firstOrNull()?.asJsonObject?.get("name")?.asString.orEmpty()
             val cover = track["coverUri"]?.asString?.let(::downloadCover)
-            val result = stream(resolveMp3(trackId, accessToken), title, artist, cover, true)
+            val result = stream(resolveMp3(trackId, accessToken), trackId, title, artist, cover, true)
             if (!result.success) Log.w(TAG, "Could not prebuffer next track: ${result.message}")
             else Log.i(TAG, "Prebuffered next track")
         } catch (error: Throwable) {
@@ -295,13 +367,72 @@ class YandexMusicManager(
         }
     }
 
-    private suspend fun stream(sourceUrl: String, title: String, artist: String, coverJpeg: ByteArray?, queued: Boolean): AudioTransferResult {
+    private fun ensureLikes(accessToken: String, refresh: Boolean = false): Long {
+        if (!refresh && accountUid != null) return accountUid!!
+        val account = apiGet("account/status", accessToken)
+        val uid = account["result"].asJsonObject["account"].asJsonObject["uid"].asLong
+        val likes = apiGet("users/$uid/likes/tracks", accessToken)
+        val refs = likes["result"].asJsonObject["library"].asJsonObject["tracks"].asJsonArray
+        accountUid = uid
+        likedTrackIds = refs.mapNotNull { it.asJsonObject["id"]?.asString }
+        return uid
+    }
+
+    private fun ensureQueueAvailable(accessToken: String) {
+        if (playbackTrackIndex < playbackTrackIds.size) return
+        if (_state.value.mode == YandexMusicMode.Favorites) {
+            if (playbackTrackIds.isEmpty()) throw IllegalStateException(text(R.string.music_liked_queue_empty))
+            playbackTrackIndex = 0
+            if (_state.value.shuffleEnabled) playbackTrackIds.shuffle()
+            return
+        }
+        val sessionId = waveSessionId ?: throw IllegalStateException(text(R.string.music_wave_empty))
+        val queue = playbackTrackIds.joinToString(",") { "\"$it\"" }
+        val response = apiPostJson("rotor/session/$sessionId/tracks", accessToken, """{"queue":[$queue]}""")
+        appendWaveTracks(response["result"]?.asJsonObject ?: response)
+        if (playbackTrackIndex >= playbackTrackIds.size) throw IllegalStateException(text(R.string.music_wave_empty))
+    }
+
+    private fun appendWaveTracks(result: JsonObject) {
+        val sequence = result["sequence"]?.asJsonArray ?: return
+        sequence.forEach { item ->
+            val track = item.asJsonObject["track"]?.asJsonObject ?: return@forEach
+            val id = track["id"]?.asString ?: return@forEach
+            waveTracks[id] = track
+            playbackTrackIds.add(id)
+        }
+    }
+
+    private fun trackInfo(trackId: String, accessToken: String): JsonObject = waveTracks[trackId] ?: run {
+        val tracks = apiPost(
+            "tracks",
+            accessToken,
+            FormBody.Builder().add("track-ids", trackId).add("with-positions", "false").build(),
+        )["result"].asJsonArray
+        tracks.firstOrNull()?.asJsonObject ?: throw IllegalStateException(text(R.string.music_track_not_found))
+    }
+
+    private fun playingStatus(mode: YandexMusicMode, title: String, position: Int, total: Int): String =
+        if (mode == YandexMusicMode.Wave) text(R.string.music_playing_wave, title)
+        else text(R.string.music_playing_liked, title, position, total)
+
+    private suspend fun stream(sourceUrl: String, trackId: String, title: String, artist: String, coverJpeg: ByteArray?, queued: Boolean): AudioTransferResult {
         val id = UUID.randomUUID().toString()
         val result = CompletableDeferred<AudioTransferResult>()
         pendingTransferId = id
         pendingTransfer = result
         if (queued) {
-            queuedTrack = QueuedTrack(id, title, artist, coverJpeg, likedTrackIndex, likedTrackIds.size)
+            queuedTrack = QueuedTrack(
+                id,
+                trackId,
+                title,
+                artist,
+                coverJpeg,
+                playbackTrackIndex,
+                playbackTrackIds.size,
+                _state.value.mode,
+                trackId in likedTrackIds,
+            )
             queuedReadyId = null
         } else {
             currentStreamId = id
@@ -556,6 +687,19 @@ class YandexMusicManager(
 
     private fun apiPost(path: String, token: String, body: FormBody): JsonObject =
         JsonParser.parseString(postFormResponse("$API_BASE/$path", body, token).second).asJsonObject
+
+    private fun apiPostJson(path: String, token: String, json: String): JsonObject {
+        val request = Request.Builder()
+            .url("$API_BASE/$path")
+            .header("Authorization", "OAuth $token")
+            .post(json.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .build()
+        http.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}")
+            return JsonParser.parseString(body).asJsonObject
+        }
+    }
 
     private fun getText(url: String, token: String?): String {
         val builder = Request.Builder().url(url).get()

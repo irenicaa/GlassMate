@@ -68,6 +68,7 @@ import pro.irenica.glass.shared.audio.AudioTransferAPI
 import pro.irenica.glass.shared.rpc.RPCMessage
 import pro.irenica.glass.ui.AppRoute
 import pro.irenica.glass.ui.MainActivity
+import pro.irenica.glass.yandex.YandexMusicMode
 
 private enum class MainTab(@StringRes val label: Int, val icon: ImageVector) {
     Home(R.string.tab_home, Icons.Default.Home),
@@ -318,16 +319,21 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD600)),
         ) {
             Column(Modifier.fillMaxSize()) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(stringResource(R.string.yandex_music), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color(0xFF201A00))
-                AssistChip(
-                    onClick = {},
-                    label = { Text(stringResource(R.string.my_favorites)) },
-                    modifier = Modifier.align(Alignment.End),
-                    colors = AssistChipDefaults.assistChipColors(labelColor = Color(0xFF201A00)),
+                Text(stringResource(R.string.yandex_music), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF201A00), modifier = Modifier.weight(1f))
+                FilterChip(
+                    selected = yandex.mode == YandexMusicMode.Wave,
+                    onClick = { service?.selectYandexMusicMode(YandexMusicMode.Wave) },
+                    label = { Text(stringResource(R.string.music_mode_wave), maxLines = 1) },
+                )
+                FilterChip(
+                    selected = yandex.mode == YandexMusicMode.Favorites,
+                    onClick = { service?.selectYandexMusicMode(YandexMusicMode.Favorites) },
+                    label = { Text(stringResource(R.string.music_mode_favorites), maxLines = 1) },
                 )
             }
             AlbumArtwork(media, yandex.coverJpeg, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
@@ -341,19 +347,39 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { service?.toggleYandexMusicShuffle() },
+                            enabled = controlsEnabled && yandex.mode == YandexMusicMode.Favorites,
+                        ) {
+                            Icon(
+                                Icons.Default.Shuffle,
+                                stringResource(if (yandex.shuffleEnabled) R.string.action_shuffle_on else R.string.action_shuffle),
+                                tint = if (yandex.shuffleEnabled) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                            )
+                        }
                         IconButton(onClick = { service?.previousYandexMusic() }, enabled = controlsEnabled) { Icon(Icons.Default.SkipPrevious, stringResource(R.string.action_previous)) }
                         FilledIconButton(
                             onClick = {
                                 when {
                                     isPlaying || yandex.playing -> service?.pauseYandexMusic()
                                     yandex.currentTitle != null || media?.title != null -> service?.resumeYandexMusic()
-                                    else -> service?.playLikedYandexMusic()
+                                    else -> service?.selectYandexMusicMode(yandex.mode)
                                 }
                             },
                             enabled = controlsEnabled && glassReady && !yandex.busy,
                             modifier = Modifier.size(56.dp),
                         ) { Icon(if (isPlaying || yandex.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (isPlaying || yandex.playing) R.string.action_pause else R.string.action_play), Modifier.size(30.dp)) }
                         IconButton(onClick = { service?.nextYandexMusic() }, enabled = controlsEnabled) { Icon(Icons.Default.SkipNext, stringResource(R.string.action_next)) }
+                        IconButton(
+                            onClick = { service?.toggleYandexMusicLike() },
+                            enabled = controlsEnabled && yandex.currentTrackId != null && !yandex.busy,
+                        ) {
+                            Icon(
+                                if (yandex.currentLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                stringResource(if (yandex.currentLiked) R.string.action_unlike else R.string.action_like),
+                                tint = if (yandex.currentLiked) Color(0xFFE53935) else LocalContentColor.current,
+                            )
+                        }
                     }
                     Row(
                         Modifier.fillMaxWidth(),

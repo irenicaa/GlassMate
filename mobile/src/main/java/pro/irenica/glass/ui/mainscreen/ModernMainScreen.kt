@@ -101,11 +101,6 @@ fun ModernMainScreen(
                         Text(if (selected == MainTab.Home) stringResource(R.string.glassmate_title) else stringResource(selected.label), fontWeight = FontWeight.Bold)
                     }
                 },
-                actions = {
-                    IconButton(onClick = { selected = MainTab.Settings }) {
-                        Icon(Icons.Default.NotificationsNone, stringResource(R.string.cd_settings_notifications))
-                    }
-                },
             )
         },
         bottomBar = {

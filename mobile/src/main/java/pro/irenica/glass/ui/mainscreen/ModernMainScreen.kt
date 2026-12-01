@@ -429,8 +429,14 @@ private fun AlbumArtwork(media: MediaStateData?, fallbackCover: ByteArray?, modi
     val bitmap = remember(media?.artwork, fallbackCover) {
         (media?.artwork?.bytes ?: fallbackCover)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
     }
-    Box(modifier.background(Color(0xFF1A3152), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-        if (bitmap != null) Image(bitmap.asImageBitmap(), stringResource(R.string.cd_album_cover), Modifier.fillMaxSize())
+    val shape = RoundedCornerShape(24.dp)
+    Box(modifier.clip(shape).background(Color(0xFF1A3152)), contentAlignment = Alignment.Center) {
+        if (bitmap != null) Image(
+            bitmap.asImageBitmap(),
+            stringResource(R.string.cd_album_cover),
+            Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
         else Icon(Icons.Default.MusicNote, null, Modifier.size(92.dp), Color.White.copy(alpha = .9f))
     }
 }

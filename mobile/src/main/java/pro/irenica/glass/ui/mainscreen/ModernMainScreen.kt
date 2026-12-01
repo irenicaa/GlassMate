@@ -328,19 +328,34 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                 FilterChip(
                     selected = yandex.mode == YandexMusicMode.Wave,
                     onClick = { service?.selectYandexMusicMode(YandexMusicMode.Wave) },
-                    label = { Text(stringResource(R.string.music_mode_wave), maxLines = 1) },
+                    label = { Text(stringResource(R.string.music_mode_wave), maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Color(0xFFFFD600),
+                        labelColor = Color(0xFF201A00),
+                        selectedContainerColor = Color(0xFF201A00),
+                        selectedLabelColor = Color.White,
+                    ),
                 )
                 FilterChip(
                     selected = yandex.mode == YandexMusicMode.Favorites,
                     onClick = { service?.selectYandexMusicMode(YandexMusicMode.Favorites) },
-                    label = { Text(stringResource(R.string.music_mode_favorites), maxLines = 1) },
+                    label = { Text(stringResource(R.string.music_mode_favorites), maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Color(0xFFFFD600),
+                        labelColor = Color(0xFF201A00),
+                        selectedContainerColor = Color(0xFF201A00),
+                        selectedLabelColor = Color.White,
+                    ),
                 )
             }
             AlbumArtwork(media, yandex.coverJpeg, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
             Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(media?.title ?: yandex.currentTitle ?: stringResource(R.string.my_favorites_plain), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(media?.artist ?: yandex.currentArtist ?: yandex.status, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val subtitle = media?.artist ?: yandex.currentArtist ?: yandex.status
+                    if (subtitle.isNotBlank() && subtitle != stringResource(R.string.status_glass_ready_for_music)) {
+                        Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                     val durationMs = media?.durationMs ?: 0
                     if (durationMs > 0) {
                         val progress = ((media?.positionMs ?: 0).toFloat() / durationMs).coerceIn(0f, 1f)
@@ -407,11 +422,6 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                         Text("${(volume * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                     }
                     if (yandex.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    StatusPill(
-                        stringResource(if (glassReady) R.string.status_glass_ready_for_music else R.string.status_connect_glass_for_playback),
-                        if (glassReady) Color(0xFF146C2E) else Color(0xFF8A4F00),
-                        if (glassReady) Icons.Default.CheckCircle else Icons.Default.Info,
-                    )
                 }
             }
             }

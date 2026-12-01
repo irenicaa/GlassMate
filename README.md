@@ -16,7 +16,7 @@ GlassMate gives Google Glass Explorer Edition a practical phone companion again.
 
 The phone interface is available in **Russian and English**.
 
-## Screenshots
+## 📸 Screenshots
 
 <div align="center">
   <img src="docs/screenshots/home.png" width="23%" alt="GlassMate connected home screen">
@@ -29,18 +29,18 @@ The phone interface is available in **Russian and English**.
   <sub>Connection status · Yandex Music · Glass controls · Built-in guide</sub>
 </div>
 
-## What it can do
+## ✨ What it can do
 
-- **Navigation** — share a destination from Yandex Maps, Yandex Navigator or Google Maps and show turn-by-turn guidance on Glass.
-- **Music** — play tracks from Yandex Music “Liked”, display album artwork, and control previous, play/pause, next and volume.
-- **Notifications** — forward selected phone notifications and keep a readable history on Glass.
-- **Photos and video** — transfer and browse media between the phone and Glass.
-- **Camera and voice notes** — trigger useful Glass capture workflows from the companion.
-- **Contacts and calendar** — send phone data to glanceable Glass views.
-- **Glass app management** — list, launch, install and uninstall applications.
-- **Device controls** — open Glass system settings, change screen timeout, diagnose the connection and play a find sound.
+- 🧭 **Navigation** — share a destination from Yandex Maps, Yandex Navigator or Google Maps and show turn-by-turn guidance on Glass.
+- 🎵 **Music** — play tracks from Yandex Music “Liked”, display album artwork, and control previous, play/pause, next and volume.
+- 🔔 **Notifications** — forward selected phone notifications and keep a readable history on Glass.
+- 🎞️ **Photos and video** — transfer and browse media between the phone and Glass.
+- 🎥 **Camera and voice notes** — trigger useful Glass capture workflows from the companion.
+- 📅 **Contacts and calendar** — send phone data to glanceable Glass views.
+- 🧩 **Glass app management** — list, launch, install and uninstall applications.
+- ⚙️ **Device controls** — open Glass system settings, change screen timeout, diagnose the connection and play a find sound.
 
-## How it works
+## 🔄 How it works
 
 ```text
 Android phone                      Google Glass Explorer Edition
@@ -53,7 +53,7 @@ Android phone                      Google Glass Explorer Edition
 
 Bluetooth or an authenticated Wi-Fi connection carries commands and state. Direct local Wi-Fi is used for larger transfers such as music, photos, videos and APK files, with a slower transport fallback where supported.
 
-## Getting started
+## 🚀 Getting started
 
 ### Requirements
 
@@ -94,13 +94,13 @@ Then:
 4. Wait for the home screen to show **Connected**.
 5. Open **Settings → How to use GlassMate** for the navigation and music walkthrough.
 
-## Navigation
+## 🧭 Navigation
 
 Open a place in Yandex Maps, Yandex Navigator or Google Maps, tap **Share**, and choose **GlassMate**. Confirm the destination before sending it to Glass. Full links, supported coordinate formats and resolvable short links such as `maps.app.goo.gl` are accepted.
 
 The phone needs location permission and internet access to resolve short links and build a route.
 
-## Yandex Music
+## 🎵 Yandex Music
 
 Yandex Music authorization is completed on the phone with a device code. GlassMate loads tracks from “Liked”, downloads the current audio and artwork, and transfers playback to Glass. The access token stays in the app's private phone storage and is not part of this repository.
 
@@ -108,7 +108,7 @@ The integration uses the public interoperability OAuth client associated with th
 
 To use a compatible private OAuth client, set `GLASSMATE_YANDEX_CLIENT_ID` and `GLASSMATE_YANDEX_CLIENT_SECRET`, or pass the Gradle properties `glassmateYandexClientId` and `glassmateYandexClientSecret`. Never commit access tokens, refresh tokens or private client secrets.
 
-## Project structure
+## 🧩 Project structure
 
 | Module | Purpose | Package |
 |---|---|---|
@@ -120,7 +120,7 @@ To use a compatible private OAuth client, set `GLASSMATE_YANDEX_CLIENT_ID` and `
 
 The proprietary Google Glass GDK JAR is **not** bundled. The small `glass-gdk-stubs` module declares only the API surface required to compile; the Glass operating system supplies the real implementation on the device.
 
-## Verification
+## ✅ Verification
 
 Run the complete project checks with:
 
@@ -130,6 +130,6 @@ Run the complete project checks with:
 
 The script runs tests, Android builds, lint, dependency/source auditing and APK signature checks. Hardware-dependent behavior still needs validation on a real phone and real Google Glass.
 
-## License
+## 📜 License
 
 GlassMate is free software licensed under the [GNU General Public License v3.0 or later](LICENSE). Third-party notices are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

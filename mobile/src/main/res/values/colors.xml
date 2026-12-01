@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glassmate_primary">#9FC1FF</color>
+    <color name="glassmate_surface">#101418</color>
+    <color name="glassmate_accent">#18B94B</color>
+</resources>

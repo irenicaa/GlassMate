@@ -1,0 +1,65 @@
+apply plugin: 'com.android.application'
+
+apply from: file('../gradle/signing.gradle')
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    defaultConfig {
+        compileSdk = 37
+        applicationId "pro.irenica.glass.host"
+        minSdkVersion 19
+        //noinspection ExpiredTargetSdkVersion
+        targetSdkVersion 19
+        versionCode 2
+        versionName "1.1"
+    }
+
+    signingConfigs {
+        if (null != project.ext.signingConfig) {
+            config project.ext.signingConfig
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig null != project.ext.signingConfig ? signingConfigs.config : signingConfigs.debug
+        }
+        debug {
+            signingConfig null != project.ext.signingConfig ? signingConfigs.config : signingConfigs.debug
+        }
+    }
+
+    // Later Java versions are not compatible with Glass GDK
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+    }
+    namespace 'pro.irenica.glass.host'
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.11.0'
+
+    // Compile-only signatures authored for this project. Implementations are provided by Glass OS.
+    compileOnly project(':glass-gdk-stubs')
+    implementation project(':shared')
+    implementation project(':glass-shared')
+    // cant use androidx due to API levels
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+    testImplementation 'junit:junit:4.13.2'
+}

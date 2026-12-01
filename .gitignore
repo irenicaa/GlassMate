@@ -1,0 +1,17 @@
+# Local IDE state
+.idea/
+*.iml
+.DS_Store
+
+# Gradle and Kotlin caches
+.gradle/
+.kotlin/
+**/build/
+
+# Machine-specific Android configuration
+local.properties
+.externalNativeBuild/
+captures/
+
+# Locally exported packages
+mobile/release/

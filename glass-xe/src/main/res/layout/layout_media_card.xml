@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:padding="32px"
+    tools:ignore="Overdraw,PxUsage">
+    <ImageView
+        android:id="@+id/media_artwork"
+        android:layout_width="224px"
+        android:layout_height="224px"
+        android:layout_gravity="start|center_vertical"
+        android:background="#17283D"
+        android:contentDescription="@string/media_artwork_content_description"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_music_50" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="254px"
+        android:orientation="vertical">
+        <TextView android:id="@+id/media_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textColor="#FFFFFF" android:textSize="38px" android:textStyle="bold" tools:text="Stay for Me" />
+        <TextView android:id="@+id/media_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6px" android:ellipsize="end" android:maxLines="1" android:textColor="#C4D0DF" android:textSize="27px" tools:text="Röyksopp" />
+        <TextView android:id="@+id/media_app" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12px" android:ellipsize="end" android:singleLine="true" android:textAllCaps="true" android:textColor="#61B6FF" android:textSize="20px" tools:text="ЯНДЕКС МУЗЫКА" />
+        <TextView android:id="@+id/media_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12px" android:ellipsize="end" android:singleLine="true" android:textColor="#61B6FF" android:textSize="24px" tools:text="▶ Играет" />
+        <TextView android:id="@+id/media_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10px" android:ellipsize="end" android:singleLine="true" android:textColor="#7F8C9D" android:textSize="18px" tools:text="Касание: пауза · двойное: дальше" />
+    </LinearLayout>
+</FrameLayout>

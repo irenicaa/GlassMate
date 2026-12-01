@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass XE only recognizes its built-in voice command catalog. -->
+<trigger command="START_A_TOUR" />

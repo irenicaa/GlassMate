@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission
+        android:name="android.permission.ACCESS_MOCK_LOCATION"
+        tools:ignore="MockLocation,ProtectedPermissions" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".notifications.NotificationsActivity"
+            android:exported="false"
+            android:icon="@drawable/ic_glass_logo"
+            android:label="@string/title_activity_notifications" />
+        <activity
+            android:name=".media.MediaPlaybackActivity"
+            android:exported="false"
+            android:icon="@drawable/ic_glass_logo"
+            android:label="@string/title_activity_media_playback" />
+        <activity
+            android:name=".contacts.ContactsActivity"
+            android:exported="false"
+            android:label="@string/action_contacts" />
+        <activity
+            android:name=".navigation.NavigationActivity"
+            android:exported="false"
+            android:label="@string/action_navigation" />
+        <activity
+            android:name=".camera.RemoteCameraActivity"
+            android:exported="false" />
+        <activity
+            android:name=".apps.UninstallActivity"
+            android:exported="false" />
+        <service
+            android:name=".apps.UninstallAccessibilityService"
+            android:exported="false"
+            android:label="@string/uninstall_accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/uninstall_accessibility_service" />
+        </service>
+        <activity android:name=".calendar.CalendarActivity" android:exported="false" android:label="Calendar" />
+        <activity android:name=".notes.VoiceNoteActivity" android:exported="false" />
+        <activity android:name=".notifications.NotificationActionsActivity" android:exported="false" />
+        <activity
+            android:name=".audio.YandexNowPlayingActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+        <activity
+            android:name=".wifi.WiFiActivity"
+            android:exported="false"
+            android:icon="@drawable/ic_glass_logo"
+            android:label="@string/title_activity_wi_fi" />
+        <activity
+            android:name=".StartActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_glass_logo"
+            android:label="@string/title_activity_start">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.glass.action.VOICE_TRIGGER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <meta-data
+                android:name="com.google.android.glass.VoiceTrigger"
+                android:resource="@xml/voice_trigger" />
+        </activity>
+
+        <service
+            android:name=".HostService"
+            android:exported="false"
+            android:icon="@drawable/ic_action_icon"
+            android:label="@string/title_activity_card_service" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".LiveCardMenuActivity"
+            android:exported="false"
+            android:theme="@style/MenuTheme" />
+        <activity
+            android:name=".BroadcastingStopMenuActivity"
+            android:exported="false"
+            android:theme="@style/MenuTheme" />
+    </application>
+
+</manifest>

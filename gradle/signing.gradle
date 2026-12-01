@@ -1,0 +1,14 @@
+
+def signingProperties = new Properties()
+def localConfig = rootProject.file('local.properties')
+if (localConfig.isFile()) {
+    localConfig.withInputStream { signingProperties.load(it) }
+}
+def requiredSigningKeys = ['keystore_path', 'keystore_password', 'key_alias', 'key_password']
+def hasReleaseKey = requiredSigningKeys.every { signingProperties.getProperty(it) }
+ext.signingConfig = hasReleaseKey ? {
+    storeFile file(signingProperties.getProperty('keystore_path'))
+    storePassword signingProperties.getProperty('keystore_password')
+    keyAlias signingProperties.getProperty('key_alias')
+    keyPassword signingProperties.getProperty('key_password')
+} : null

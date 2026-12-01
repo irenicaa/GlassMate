@@ -1,0 +1,37 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'pro.irenica.glass.shared'
+    compileSdk 37
+    defaultConfig {
+        minSdkVersion 19
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        targetSdk 29
+    }
+    testOptions {
+        targetSdk 29
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation "androidx.annotation:annotation:1.11.0"
+    implementation "com.google.code.gson:gson:2.14.0"
+    testImplementation "junit:junit:4.13.2"
+}

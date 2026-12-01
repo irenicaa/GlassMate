@@ -1,0 +1,56 @@
+<resources>
+    <!-- General -->
+    <string name="app_name">GlassMate</string>
+    <string name="uninstall_accessibility_service_label">GlassMate app removal</string>
+    <string name="uninstall_accessibility_service_description">Confirms app removal on Glass after it is approved on the phone.</string>
+
+    <!-- Host live card service -->
+    <string name="title_activity_card_service">GlassMate LiveCard</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_contacts">Contacts</string>
+    <string name="action_navigation">Navigation</string>
+    <string name="title_updating">Updating…</string>
+    <string name="msg_waiting_for_connection">Waiting for connection</string>
+    <string name="msg_connecting_to_s">Connecting to %s…</string>
+    <string name="msg_connected_to_s">Connected to %s</string>
+    <string name="msg_disconnected">Disconnected</string>
+    <string name="msg_failed_to_connect">Failed to connect</string>
+
+    <!-- Start activity / connection selection -->
+    <string name="title_activity_start">GlassMate</string>
+    <string name="glassmate_started">GlassMate</string>
+    <string name="glassmate_waiting_for_phone">Waiting for phone connection</string>
+
+    <!-- Barcode scanner -->
+    <string name="msg_camera_unavailable">Camera unavailable</string>
+
+    <!-- WiFi -->
+    <string name="title_activity_wi_fi">WiFi Connect</string>
+
+    <!-- Notifications -->
+    <string name="title_activity_notifications">Notifications</string>
+
+    <!-- Media playback -->
+    <string name="title_activity_media_playback">Media Playback</string>
+    <string name="media_no_playback">No media playing</string>
+    <string name="media_center_hint">Tap: play/pause  |  Double tap: next</string>
+    <string name="media_state_playing">▶ Playing</string>
+    <string name="media_state_paused">⏸ Paused</string>
+    <string name="media_state_buffering">⏳ Buffering</string>
+    <string name="media_state_stopped">⏹ Stopped</string>
+    <string name="media_state_none">No media</string>
+    <string name="media_artwork_content_description">Media artwork</string>
+
+    <!-- Calendar and voice capture -->
+    <string name="calendar_empty">No upcoming events</string>
+    <string name="calendar_all_day">All day</string>
+    <string name="voice_note_prompt">Record a voice note</string>
+    <string name="voice_note_cancelled">Voice note cancelled</string>
+    <string name="voice_note_unavailable">Speech recognition is unavailable</string>
+    <string name="yandex_music_title">Yandex Music</string>
+    <string name="contacts_empty">Choose contacts on the phone first</string>
+    <string name="contacts_action_hint">%1$s\nTap to call · Two-finger tap to message</string>
+    <string name="camera_storage_error">Could not create the GlassMate camera folder</string>
+    <string name="camera_capture_cancelled">Photo capture cancelled</string>
+</resources>

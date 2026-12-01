@@ -343,7 +343,11 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                     ),
                 )
             }
-            AlbumArtwork(media, yandex.coverJpeg, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
+            AlbumArtwork(
+                media,
+                yandex.coverJpeg,
+                Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+            )
             Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(media?.title ?: yandex.currentTitle ?: stringResource(R.string.my_favorites_plain), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

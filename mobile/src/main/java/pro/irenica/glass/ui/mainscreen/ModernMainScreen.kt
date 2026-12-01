@@ -300,7 +300,7 @@ private fun HomeTab(
 }
 
 @Composable
-private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: IServiceController?) = ScreenColumn {
+private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: IServiceController?) {
     val media by service?.mediaState?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val yandex by service?.yandexMusicState?.collectAsStateWithLifecycle()
         ?: remember { mutableStateOf(pro.irenica.glass.yandex.YandexMusicState()) }
@@ -311,14 +311,16 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
     val controlsEnabled = yandex.authorized
     var volume by rememberSaveable { mutableFloatStateOf(1f) }
 
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD600)),
-    ) {
-        Column(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxSize().padding(12.dp)) {
+        Card(
+            modifier = Modifier.fillMaxSize(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD600)),
+        ) {
+            Column(Modifier.fillMaxSize()) {
             Column(
-                Modifier.fillMaxWidth().padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(stringResource(R.string.yandex_music), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color(0xFF201A00))
                 AssistChip(
@@ -328,9 +330,9 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                     colors = AssistChipDefaults.assistChipColors(labelColor = Color(0xFF201A00)),
                 )
             }
-            AlbumArtwork(media, yandex.coverJpeg, Modifier.fillMaxWidth().height(260.dp).padding(horizontal = 18.dp))
+            AlbumArtwork(media, yandex.coverJpeg, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp))
             Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surface) {
-                Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(media?.title ?: yandex.currentTitle ?: stringResource(R.string.my_favorites_plain), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(media?.artist ?: yandex.currentArtist ?: yandex.status, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val durationMs = media?.durationMs ?: 0
@@ -349,8 +351,8 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                                 }
                             },
                             enabled = controlsEnabled && glassReady && !yandex.busy,
-                            modifier = Modifier.size(64.dp),
-                        ) { Icon(if (isPlaying || yandex.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (isPlaying || yandex.playing) R.string.action_pause else R.string.action_play), Modifier.size(34.dp)) }
+                            modifier = Modifier.size(56.dp),
+                        ) { Icon(if (isPlaying || yandex.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (isPlaying || yandex.playing) R.string.action_pause else R.string.action_play), Modifier.size(30.dp)) }
                         IconButton(onClick = { service?.nextYandexMusic() }, enabled = controlsEnabled) { Icon(Icons.Default.SkipNext, stringResource(R.string.action_next)) }
                     }
                     Row(
@@ -385,6 +387,7 @@ private fun MusicTab(device: pro.irenica.glass.core.ConnectedDevice?, service: I
                         if (glassReady) Icons.Default.CheckCircle else Icons.Default.Info,
                     )
                 }
+            }
             }
         }
     }

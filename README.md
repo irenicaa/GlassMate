@@ -8,6 +8,8 @@
   [![License: GPL v3+](https://img.shields.io/badge/License-GPL_v3%2B-7aa2f7.svg)](LICENSE)
   ![Phone: Android](https://img.shields.io/badge/Phone-Android-3DDC84?logo=android&logoColor=white)
   ![Glass: Explorer Edition](https://img.shields.io/badge/Glass-Explorer_Edition-8AB4F8)
+
+  **[Project website](https://apps.irenica.pro/glassmate/)**
 </div>
 
 ---
